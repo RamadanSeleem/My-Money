@@ -138,6 +138,7 @@ nav button.tab{padding:6px 3px;font-size:10.5px}
 .wr1{background:#ff6b8126;color:#ff6b81}.wr2{background:#4ade8026;color:#4ade80}.wr3{background:#8b5cf633;color:#b69cff}
 .wg-light .wr1{background:#fde8ec;color:#c1121f}.wg-light .wr2{background:#e3f5e8;color:#15803d}.wg-light .wr3{background:#e8e6f5;color:#3b2f7a}
 .sec{overflow:hidden}
+.wsb small{font-size:12px}.wsb{margin-bottom:2px}
 .pick{display:flex;align-items:center;gap:10px;width:100%;background:#0b0713;border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:var(--tx);font:700 15px Cairo,sans-serif;cursor:pointer;text-align:right}.pick .n{flex:1}
 .cpick{position:fixed;inset:0;background:#000b;z-index:40;display:flex;align-items:flex-end}.cpick[hidden]{display:none}
 .cpp{background:var(--card);width:100%;max-width:520px;margin:0 auto;border-radius:24px 24px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px));max-height:80vh;display:flex;flex-direction:column}
@@ -200,12 +201,12 @@ function txRow(t){
  return '<div class="t">'+catIc(t,name)+'<div class="i"><b>'+esc(t.note||TYPES[t.type])+'</b><small>'+sub+'</small></div><b class="'+cls+'">'+sign+f(t.amt)+'</b>'+(t.sv?'':'<button class="del" data-te="'+t.id+'" aria-label="تعديل">✎</button>')+(t.img?'<button class="del" data-img="'+t.img+'" aria-label="الفاتورة">📎</button>':'')+'<button class="del" data-del="'+t.id+'" aria-label="حذف">✕</button></div>'}
 function render(){
  var h='';
- if(view==='stats'){h=statsHTML()}else if(view==='debts'){h=debtsHTML()}else if(view==='cats'){h=catsHTML()}else if(view==='att'){h=attHTML()}else if(view==='budget'){h=budgetHTML().replace(/<div class="sec"><b>دخل الساعات<\/b>[\s\S]*$/,'')}else if(view==='home'){
+ if(view==='others'){h=othersHTML()}else if(view==='stats'){h=statsHTML()}else if(view==='debts'){h=debtsHTML()}else if(view==='cats'){h=catsHTML()}else if(view==='att'){h=attHTML()}else if(view==='budget'){h=budgetHTML().replace(/<div class="sec"><b>دخل الساعات<\/b>[\s\S]*$/,'')}else if(view==='home'){
   var tot=wTotal(),s=sums(today());
   h='<h1>My Money</h1><div class="sub">Manage • Track • Save</div>'+
   '<div class="total"><small>إجمالي رصيدك</small><div class="big">'+f(tot)+' ج.م</div></div>'+
   '<div class="row"><div class="mini"><small>دخل اليوم</small><b class="inc">'+f(s.i)+'</b></div><div class="mini"><small>مصروف اليوم</small><b class="exp">'+f(s.e)+'</b></div></div>'+
-  widgetsHTML()+'<div class="row" style="margin-top:12px"><button class="ghost" data-v="stats" style="margin:0">📊 الإحصائيات</button><button class="ghost" data-v="debts" style="margin:0">📒 دفتر السلف</button></div><h2>المحافظ</h2>'+db.wallets.map(wrow).join('')+
+  widgetsHTML()+'<div class="row" style="margin-top:12px"><button class="ghost" data-v="stats" style="margin:0">📊 الإحصائيات</button><button class="ghost" data-v="debts" style="margin:0">📒 دفتر السلف</button></div><button class="ghost" data-v="others" style="margin:8px 0 0">👥 مصروفات الغير</button><h2>المحافظ</h2>'+db.wallets.map(wrow).join('')+
   '<h2>آخر المعاملات</h2>'+(db.tx.length?db.tx.slice(0,5).map(txRow).join(''):'<div class="empty">لسه مفيش معاملات. دوس + وسجل أول واحدة.</div>');
  }else if(view==='log'){
   h='<h1>السجل اليومي</h1><div class="sub">كل يوم بدخله ومصروفاته وتحويلاته</div><button class="ghost" id="stmt" style="margin:0 0 10px">📄 كشف حساب PDF</button>'+logFilters();
@@ -666,7 +667,7 @@ return '<div class="wh"><h1>المحافظ</h1><div style="display:flex;gap:8px"
 '<div class="wtot"><small>إجمالي الرصيد</small><div class="big2"><small>EGP</small> '+f(wTotal())+'</div></div>'+
 (WRO?'<div class="hint" style="text-align:center">اسحب ☰ لترتيب المحافظ، وبعدين دوس ✓</div>':'')+
 '<div id="wlist">'+db.wallets.map(function(w){return '<div class="wr" data-id="'+w.id+'">'+wcard(w)+(WRO?'<div class="hdl" data-hdl="1">'+hdlSvg()+'</div>':'')+'</div>'}).join('')+'</div>'+
-'<div class="tools"><button class="ghost" data-v="cats">⚙️ إدارة التصنيفات</button><button class="ghost" id="lkbtn">🔒 قفل التطبيق</button><button class="ghost" id="bkbtn">💾 نسخة احتياطية</button><button class="ghost" id="rsbtn">♻️ استعادة نسخة</button><button class="ghost" data-v="debts">📒 دفتر السلف</button></div>'}
+'<div class="tools"><button class="ghost" data-v="cats">⚙️ إدارة التصنيفات</button><button class="ghost" id="lkbtn">🔒 قفل التطبيق</button><button class="ghost" id="bkbtn">💾 نسخة احتياطية</button><button class="ghost" id="rsbtn">♻️ استعادة نسخة</button><button class="ghost" data-v="debts">📒 دفتر السلف</button><button class="ghost" data-v="others">👥 مصروفات الغير</button></div>'}
 function wActions(id){var w=wid(id);if(!w)return;
 var R=[['withdraw','🏧','سحب رصيد','#0ea5e9'],['deposit','🧾','إضافة رصيد','#f59e0b'],['transfer','💸','تحويل رصيد بين المحافظ','#16a34a'],['move','👛','نقل المعاملات','#6366f1'],['log','🗂️','عرض المعاملات','#64748b'],['edit','✏️','تعديل','#8b5cf6']];
 sheetOpen('<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">'+wicon(w,40)+'<b>'+esc(w.name)+'</b></div>'+R.map(function(r){return '<button class="arow" data-wa="'+r[0]+'" data-wid="'+id+'"><span class="ic" style="border-radius:50%;background:'+r[3]+';width:38px;height:38px;font-size:18px">'+r[1]+'</span>'+r[2]+'</button>'}).join(''))}
@@ -869,6 +870,71 @@ if(T.id==='cpick'){cpClose();return}
 var x=T.closest&&T.closest('[data-cpx]');if(x){CPE[x.dataset.cpx]=!CPE[x.dataset.cpx];document.getElementById('cplist').innerHTML=cpList();return}
 var r=T.closest&&T.closest('[data-cpv]');if(r&&T.closest('#cpick')){document.getElementById('cat').value=r.dataset.cpv;catRefresh();cpClose()}});
 document.addEventListener('input',function(e){if(e.target.id==='cpq'){CPQ=e.target.value;document.getElementById('cplist').innerHTML=cpList()}});
+/* ---------- دفتر مصروفات الغير ---------- */
+if(!db.oth)db.oth=[];
+var OSO=0,OID='',OWARN=false;
+function oMonth(){var n=new Date();return dstr(new Date(n.getFullYear(),n.getMonth()+OSO,1)).slice(0,7)}
+function oSpent(p,m){var s=0;(p.e||[]).forEach(function(x){if(x.d.slice(0,7)===m)s+=x.amt});return s}
+function othersHTML(){var m=oMonth(),tl=0,ts=0;db.oth.forEach(function(p){tl+=p.limit;ts+=oSpent(p,m)});
+return '<div class="wh"><h1>مصروفات الغير</h1><div style="display:flex;gap:8px"><button class="hb" id="oadd" aria-label="شخص جديد">+</button><button class="hb" data-v="home" aria-label="رجوع">'+sv('<path d="M5 12h14M13 6l6 6-6 6"/>')+'</button></div></div>'+
+'<div class="split" style="align-items:center;margin:10px 0"><div><button class="ghost" data-oso="-1" style="margin:0">السابق</button></div><div><b>'+m+'</b></div><div><button class="ghost" data-oso="1" style="margin:0"'+(OSO>=0?' disabled':'')+'>التالي</button></div></div>'+
+'<div class="row" style="margin-bottom:6px"><div class="mini"><small>اتصرف للغير</small><b class="exp">'+f(ts)+'</b></div><div class="mini"><small>إجمالي الميزانيات</small><b>'+f(tl)+'</b></div></div>'+
+(db.oth.length?db.oth.map(function(p){var s=oSpent(p,m),pc=p.limit>0?s/p.limit*100:0,rem=p.limit-s,c=pc>=100?'var(--red)':pc>=80?'#f59e0b':'var(--grn)';
+return '<div class="sec"><div class="k"><b>👤 '+esc(p.name)+'</b><span><b style="color:'+c+'">'+f(s)+'</b> / '+f(p.limit)+'</span></div>'+bar(pc,c)+
+'<div class="k"><span class="hint">'+(rem>=0?'المتبقي '+f(rem):'تجاوز بـ '+f(-rem))+'</span><span class="hint">'+Math.round(pc)+'%</span></div>'+
+(pc>=100?'<div class="err">⛔ وصل لحد الميزانية'+(p.strict?' (السحب متقفل)':'')+'</div>':pc>=80?'<div class="hint" style="color:#f59e0b">⚠️ قرّب من الحد، باقي '+f(rem)+'</div>':'')+
+'<div class="oba2" style="justify-content:flex-start;flex-wrap:wrap"><button class="del" data-oa="'+p.id+'">➕ سحب</button><button class="del" data-oh="'+p.id+'">📜 السجل</button><button class="del" data-oe="'+p.id+'" aria-label="تعديل">✎</button><button class="del" data-od="'+p.id+'" aria-label="حذف">🗑️</button></div></div>'}).join(''):'<div class="empty">ضيف الشخص اللي بيسحب منك، وحدّد له ميزانية الشهر.</div>')}
+function oForm(id){var p=id?db.oth.filter(function(x){return x.id===id})[0]:null;OID=id||'';
+sheetOpen('<b>'+(p?'تعديل':'شخص جديد')+'</b><label>الاسم</label><input id="onm" type="text" value="'+(p?esc(p.name):'')+'"><label>ميزانية الشهر (ج.م)</label><input id="olm" type="text" inputmode="decimal" value="'+(p?p.limit:'')+'"><label>المحفظة اللي بيتسحب منها (اختياري)</label><select id="owl"><option value="">دفتر بس (من غير محفظة)</option>'+opts(p?p.w:'')+'</select><label style="display:flex;gap:8px;align-items:center;margin-top:12px;color:var(--tx);font-size:15px"><input type="checkbox" id="ost" style="width:20px;height:20px;margin:0"'+(!p||p.strict?' checked':'')+'> امنع تجاوز الميزانية نهائياً</label><div class="hint">لو مش مفعّلة، التطبيق بيحذّرك وتقدر تكمّل بعد التأكيد.</div><div class="err" id="oer"></div><button class="save" id="osave">حفظ</button>')}
+function oAddForm(id){var p=db.oth.filter(function(x){return x.id===id})[0];if(!p)return;OID=id;OWARN=false;var m=today().slice(0,7);
+sheetOpen('<b>سحب لـ '+esc(p.name)+'</b><div class="hint">الشهر ده: '+f(oSpent(p,m))+' من '+f(p.limit)+'</div><input id="oaa" class="amt" type="text" inputmode="decimal" placeholder="0"><div class="chips" style="flex-wrap:wrap;overflow:visible">'+[5,10,20,50,100].map(function(n){return '<button data-oq="'+n+'">+'+n+'</button>'}).join('')+'<button data-oq="0">مسح</button></div><label>التاريخ</label><input id="oad" type="date" value="'+today()+'"><label>ملاحظة (اختياري)</label><input id="oan" type="text"><label>من محفظة</label><select id="oaw"><option value="">دفتر بس</option>'+opts(p.w||'')+'</select><div class="err" id="oae"></div><button class="save" id="oasv">حفظ</button>')}
+function oHist(id){var p=db.oth.filter(function(x){return x.id===id})[0];if(!p)return;var m=oMonth(),L=(p.e||[]).filter(function(x){return x.d.slice(0,7)===m}).sort(function(a,b){return a.d<b.d?1:-1});
+sheetOpen('<b>سجل '+esc(p.name)+' — '+m+'</b>'+(L.length?L.map(function(x){return '<div class="k" style="border-top:1px solid var(--line);padding:8px 0"><span><bdi dir="ltr">'+x.d+'</bdi>'+(x.n?' • '+esc(x.n):'')+(x.tx?' • 👛':'')+'</span><span><b>'+f(x.amt)+'</b>'+(x.img?' <button class="del" data-img="'+x.img+'" aria-label="الفاتورة">📎</button>':'')+' <button class="del" data-ox="'+p.id+'|'+x.id+'" aria-label="حذف">✕</button></span></div>'}).join(''):'<div class="hint">مفيش سحب في الشهر ده.</div>')+'<button class="save" id="rclose">إغلاق</button>')}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;var D=b.dataset,I=b.id;
+if(D.oso){OSO=Math.min(0,OSO+parseInt(D.oso,10));render()}
+if(I==='oadd')oForm('');
+if(D.oe)oForm(D.oe);
+if(D.oa)oAddForm(D.oa);
+if(D.oh)oHist(D.oh);
+if(D.oq){var a=document.getElementById('oaa');if(a){a.value=D.oq==='0'?'':String((calcEval(a.value)||0)+parseInt(D.oq,10));OWARN=false;var s=document.getElementById('oasv');if(s)s.textContent='حفظ'}}
+if(D.od){var p=db.oth.filter(function(x){return x.id===D.od})[0];if(p){OID=p.id;sheetOpen('<b>حذف «'+esc(p.name)+'»؟</b><div class="hint">لو فيه سحب اتسجّل على محفظة، اختار هتعمل إيه في الأرصدة.</div><button class="save" id="od1" style="background:var(--red)">امسحه وارجّع الفلوس للمحافظ</button><button class="ghost" id="od2">امسحه بس (المحافظ تفضل زي ما هي)</button>')}}
+if(I==='od1'||I==='od2'){var q=db.oth.filter(function(x){return x.id===OID})[0];if(q){(q.e||[]).forEach(function(x){if(I==='od1'&&x.tx)lnUndoTx(x.tx);if(x.img)idbDel(x.img)});db.oth=db.oth.filter(function(x){return x.id!==OID})}save();closeSheet();render()}
+if(D.ox){var k=D.ox.split('|'),pp=db.oth.filter(function(x){return x.id===k[0]})[0];if(pp){var en=(pp.e||[]).filter(function(x){return x.id===k[1]})[0];if(en){if(en.tx)lnUndoTx(en.tx);if(en.img)idbDel(en.img);pp.e=pp.e.filter(function(x){return x.id!==k[1]});save();render();oHist(pp.id)}}}
+if(I==='osave'){var er=document.getElementById('oer'),n=document.getElementById('onm').value.trim(),lm=calcEval(document.getElementById('olm').value);
+if(!n||!(lm>0)){er.textContent='اكتب الاسم وميزانية أكبر من صفر.';return}
+var o={name:n,limit:lm,w:document.getElementById('owl').value,strict:document.getElementById('ost').checked};
+if(OID){var t0=db.oth.filter(function(x){return x.id===OID})[0];if(t0)Object.assign(t0,o)}else db.oth.push(Object.assign({id:'o'+Date.now(),e:[]},o));save();closeSheet();render()}
+if(I==='oasv'){var er2=document.getElementById('oae'),pr=db.oth.filter(function(x){return x.id===OID})[0];if(!pr)return;
+var am=calcEval(document.getElementById('oaa').value),dt=document.getElementById('oad').value||today(),wl=document.getElementById('oaw').value;
+if(!(am>0)){er2.textContent='اكتب مبلغ أكبر من صفر.';return}
+var mm=dt.slice(0,7),after=oSpent(pr,mm)+am,over=after-pr.limit;
+if(over>0){if(pr.strict){er2.textContent='⛔ هيتجاوز الميزانية بـ '+f(over)+'. التجاوز ممنوع.';return}
+if(!OWARN){OWARN=true;er2.textContent='⚠️ هيتجاوز الميزانية بـ '+f(over)+'. دوس تاني للتأكيد.';b.textContent='تأكيد رغم التجاوز';return}}
+var en2={id:'e'+Date.now(),d:dt,amt:am,n:document.getElementById('oan').value.trim()};if(PEND){en2.img='i'+Date.now()+'o';idbPut(en2.img,PEND);PEND=null}
+if(wl){var W=wid(wl);if(W.lock){er2.textContent='«'+W.name+'» مقفولة. افتحها الأول.';return}
+var tx={id:'t'+Date.now()+'_o',type:'withdraw',amt:am,w:wl,note:'سحب لـ '+pr.name+(en2.n?' — '+en2.n:''),date:dt,oth:pr.id};W.bal-=am;db.tx.unshift(tx);en2.tx=tx.id}
+pr.e=pr.e||[];pr.e.push(en2);save();closeSheet();render()}});
+
+/* ---------- wallet pickers with icons + receipts for others ledger ---------- */
+var WSEL=['w','to','cw','owl','oaw','lnwl','lpw','wgw1','lfw','mvt','sw'];
+function wsDraw(sel,btn){var o=sel.options[sel.selectedIndex];if(!o){btn.innerHTML='';return}var w=wid(o.value);
+btn.innerHTML=(w?wicon(w,30):'<span class="ic" style="background:#2a1f45;border-radius:50%;width:30px;height:30px;font-size:15px">∅</span>')+'<span class="n">'+esc(w?w.name:o.textContent)+'</span>'+(w?'<small style="color:var(--mut);direction:ltr">'+f(w.bal)+'</small>':'')+(w&&w.lock?'<span>🔒</span>':'')+'<span style="color:var(--mut);display:grid">'+chevSvg()+'</span>'}
+function wsEnh(sel){if(sel.dataset.enh)return;sel.dataset.enh='1';sel.style.display='none';var b=document.createElement('button');b.type='button';b.className='pick wsb';b.dataset.wsf=sel.id;sel.parentNode.insertBefore(b,sel.nextSibling);
+var d=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');Object.defineProperty(sel,'value',{get:function(){return d.get.call(sel)},set:function(v){d.set.call(sel,v);wsDraw(sel,b)},configurable:true});wsDraw(sel,b)}
+function wsEnhAll(){WSEL.forEach(function(id){var s=document.getElementById(id);if(s&&s.tagName==='SELECT')wsEnh(s)})}
+function wsOpen(id){var sel=document.getElementById(id);if(!sel)return;var el=document.getElementById('cpick');
+el.innerHTML='<div class="cpp"><div id="cplist">'+[].map.call(sel.options,function(o,i){var w=wid(o.value);
+return '<button class="cpr'+(i===sel.selectedIndex?' sel':'')+'" data-wpv="'+i+'" data-wpf="'+id+'">'+(w?wicon(w,38):'<span class="ic" style="background:#2a1f45;border-radius:50%;width:38px;height:38px;font-size:17px">∅</span>')+'<span class="n">'+esc(w?w.name:o.textContent)+'</span>'+(w?'<small style="color:var(--mut);direction:ltr">'+f(w.bal)+'</small>':'')+(w&&w.lock?'<span>🔒</span>':'')+'</button>'}).join('')+'</div></div>';el.hidden=false}
+document.addEventListener('click',function(e){var T=e.target;
+var o=T.closest&&T.closest('[data-wsf]');if(o){wsOpen(o.dataset.wsf);return}
+var r=T.closest&&T.closest('[data-wpv]');if(r){var s=document.getElementById(r.dataset.wpf);if(s){s.value=s.options[parseInt(r.dataset.wpv,10)].value;s.dispatchEvent(new Event('change',{bubbles:true}))}cpClose()}});
+var _r0=render;render=function(){_r0();wsEnhAll()};
+var _so=sheetOpen;sheetOpen=function(h){_so(h);wsEnhAll()};
+var _ot=openTx;openTx=function(){_ot();wsEnhAll()};
+var _sf=stmtForm;stmtForm=function(){_sf();wsEnhAll()};
+/* receipts in others ledger */
+var _oaf=oAddForm;oAddForm=function(id){PEND=null;_oaf(id);var s=document.getElementById('oan');if(s){s.parentNode.insertBefore(document.createRange().createContextualFragment('<label>فاتورة / إيصال السحب (اختياري)</label><div style="display:flex;gap:8px"><button class="ghost" id="rcam" style="margin:0">📷 تصوير</button><button class="ghost" id="rgal" style="margin:0">🖼️ من المعرض</button></div><input type="file" id="rf1" accept="image/*" capture="environment" hidden><input type="file" id="rf2" accept="image/*" hidden><div id="rprev"></div>'),s.nextSibling)}};
+wsEnhAll();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 render();
 </script>
