@@ -1,71 +1,34 @@
 {
- "name": "My Money",
- "short_name": "My Money",
- "description": "إدارة الحسابات والمصروفات",
- "start_url": "./",
- "scope": "./",
- "display": "standalone",
- "orientation": "portrait",
- "dir": "rtl",
- "lang": "ar",
- "background_color": "#0b0713",
- "theme_color": "#0b0713",
- "icons": [
-  {
-   "src": "icon-192.png",
-   "sizes": "192x192",
-   "type": "image/png",
-   "purpose": "any"
-  },
-  {
-   "src": "icon-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "any"
-  },
-  {
-   "src": "icon-maskable-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "maskable"
-  }
- ],
- "shortcuts": [
-  {
-   "name": "مصروف",
-   "short_name": "مصروف",
-   "url": "./#expense",
-   "icons": [
+  "id": "/My-Money/",
+  "name": "My Money",
+  "short_name": "My Money",
+  "description": "إدارة الحسابات والمصروفات",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "ar",
+  "dir": "rtl",
+  "background_color": "#0b0713",
+  "theme_color": "#0b0713",
+  "icons": [
     {
-     "src": "icon-192.png",
-     "sizes": "192x192",
-     "type": "image/png"
-    }
-   ]
-  },
-  {
-   "name": "دخل",
-   "short_name": "دخل",
-   "url": "./#income",
-   "icons": [
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
     {
-     "src": "icon-192.png",
-     "sizes": "192x192",
-     "type": "image/png"
-    }
-   ]
-  },
-  {
-   "name": "تحويل",
-   "short_name": "تحويل",
-   "url": "./#transfer",
-   "icons": [
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
     {
-     "src": "icon-192.png",
-     "sizes": "192x192",
-     "type": "image/png"
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
-   ]
-  }
- ]
+  ]
 }
