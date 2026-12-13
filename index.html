@@ -184,5 +184,19 @@ document.addEventListener('visibilitychange',function(){sync()});
 draw();setTimeout(sync,800);
 })();
 </script>
+<script>
+/* الحضور: النزول على يوم النهارده */
+(function(){
+var seen=new WeakSet();
+function key(){var d=new Date(),p=function(n){return (n<10?'0':'')+n};return p(d.getMonth()+1)+'-'+p(d.getDate())}
+function check(){var g=document.querySelectorAll('.grid.grid-cols-1.md\\:grid-cols-2');
+ for(var i=0;i<g.length;i++){var grid=g[i];if(seen.has(grid))continue;
+  var spans=grid.querySelectorAll('span[dir="ltr"]');if(!spans.length||!/^\d\d-\d\d$/.test(spans[0].textContent.trim()))continue;
+  seen.add(grid);var k=key();
+  for(var j=0;j<spans.length;j++)if(spans[j].textContent.trim()===k){var card=spans[j].closest('.rounded-2xl');
+   (function(c){requestAnimationFrame(function(){setTimeout(function(){c.scrollIntoView({block:'center'})},60)})})(card);break}}}
+new MutationObserver(check).observe(document.getElementById('root'),{subtree:true,childList:true});
+})();
+</script>
 </body>
 </html>
