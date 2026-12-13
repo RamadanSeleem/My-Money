@@ -1,79 +1,39 @@
-// My Money - service worker (offline support)
-// غيّر رقم النسخة لما تعدّل في التطبيق عشان الموبايل ياخد التحديث
-const VERSION = 'my-money-v1';
+/* My Money service worker: الشبكة الأول، والكاش لو مفيش نت */
+var CACHE = 'mymoney-20261213-1';
 
-const CORE = [
-  './',
-  './index.html',
-  './manifest.json',
-  './icon-192.png',
-  './icon-512.png',
-  './icon-512-maskable.png',
-  './icon-180.png',
-  './favicon-32.png'
-];
-
-// مكتبات خارجية التطبيق بيستخدمها (الخط + كشف الحساب PDF)
-const EXTRA = [
-  'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap',
-  'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'
-];
-
-self.addEventListener('install', event => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(VERSION);
-    await cache.addAll(CORE);
-    // best-effort: لو النت ضعيف ما نفشلش التثبيت كله
-    await Promise.all(EXTRA.map(async url => {
-      try {
-        const res = await fetch(new Request(url, { mode: 'no-cors' }));
-        await cache.put(url, res);
-      } catch (e) {}
-    }));
-    self.skipWaiting();
-  })());
+self.addEventListener('install', function (e) {
+  self.skipWaiting();
 });
 
-self.addEventListener('activate', event => {
-  event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)));
-    await self.clients.claim();
-  })());
+self.addEventListener('activate', function (e) {
+  e.waitUntil(
+    caches.keys()
+      .then(function (keys) {
+        return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+      })
+      .then(function () { return self.clients.claim(); })
+  );
 });
 
-self.addEventListener('fetch', event => {
-  const req = event.request;
-  if (req.method !== 'GET' || !req.url.startsWith('http')) return;
-  const url = new URL(req.url);
-  const sameOrigin = url.origin === self.location.origin;
+self.addEventListener('fetch', function (e) {
+  var req = e.request;
+  if (req.method !== 'GET') return;
+  var url = new URL(req.url);
+  if (url.hostname.endsWith('supabase.co')) return;
 
-  event.respondWith((async () => {
-    const cache = await caches.open(VERSION);
-    const cached = await cache.match(req, { ignoreSearch: sameOrigin });
-
-    if (sameOrigin) {
-      // ملفات التطبيق: هات من الكاش فوراً وحدّث في الخلفية
-      const refresh = fetch(req).then(res => {
-        if (res && res.ok) cache.put(req, res.clone());
+  e.respondWith(
+    fetch(req)
+      .then(function (res) {
+        if (res && (res.ok || res.type === 'opaque')) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        }
         return res;
-      }).catch(() => null);
-      if (cached) { event.waitUntil(refresh); return cached; }
-      const res = await refresh;
-      if (res) return res;
-      if (req.mode === 'navigate') return (await cache.match('./index.html')) || Response.error();
-      return Response.error();
-    }
-
-    // خطوط ومكتبات خارجية: كاش أولاً ثم الشبكة
-    if (cached) return cached;
-    try {
-      const res = await fetch(req);
-      if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());
-      return res;
-    } catch (e) {
-      return Response.error();
-    }
-  })());
+      })
+      .catch(function () {
+        return caches.match(req).then(function (hit) {
+          return hit || (req.mode === 'navigate' ? caches.match('./index.html').then(function (h) { return h || caches.match('./'); }) : undefined);
+        });
+      })
+  );
 });
