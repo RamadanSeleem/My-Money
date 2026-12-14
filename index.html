@@ -120,7 +120,7 @@ function put(s){if(s)localStorage.setItem(ST,JSON.stringify(s));else localStorag
 function canon(v){if(Array.isArray(v))return '['+v.map(canon).join(',')+']';if(v&&typeof v==='object')return '{'+Object.keys(v).sort().filter(function(k){return v[k]!==undefined}).map(function(k){return JSON.stringify(k)+':'+canon(v[k])}).join(',')+'}';return JSON.stringify(v)}
 function hash(t){var h=5381,i=t.length;while(i)h=h*33^t.charCodeAt(--i);return (h>>>0)+':'+t.length}
 function gam(){try{var g=JSON.parse(localStorage.getItem('mymoney_gam'));return g&&g.items&&g.items.length?g:null}catch(e){return null}}
-function local(){var r=localStorage.getItem(DB);if(!r)return null;try{var o=JSON.parse(r),g=gam();if(g)o=Object.assign({},o,{_gam:g});return {raw:r,obj:o,h:hash(canon(o))}}catch(e){return null}}
+function local(){var r=localStorage.getItem(DB);if(!r)return null;try{var o=JSON.parse(r),g=gam(),sp=null;try{sp=JSON.parse(localStorage.getItem('mymoney_split'))}catch(e){}if(g)o=Object.assign({},o,{_gam:g});if(sp)o=Object.assign({},o,{_split:sp});return {raw:r,obj:o,h:hash(canon(o))}}catch(e){return null}}
 function req(path,opt,token){opt=opt||{};var h={apikey:KEY_,'Content-Type':'application/json'};if(token)h.Authorization='Bearer '+token;if(opt.prefer)h.Prefer=opt.prefer;
  return fetch(URL_+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined,cache:'no-store'}).then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok){var er=new Error((j&&(j.msg||j.error_description||j.message))||('HTTP '+r.status));er.code=r.status;throw er}return j})})}
 function session(j,s){s=s||{};s.at=j.access_token;s.rt=j.refresh_token;s.exp=Date.now()+(j.expires_in-60)*1000;s.uid=j.user.id;s.email=j.user.email;return s}
@@ -130,7 +130,7 @@ function locked(){return !!document.querySelector('.fixed.inset-0.bg-surface')}
 function modal(){return !!document.querySelector('.fixed.inset-0[class*="bg-scrim"]')}
 function done(h,at){var s=get();if(!s)return;s.h=h;s.base=at;s.last=Date.now();put(s);status='ok'}
 function apply(row){var cur=localStorage.getItem(DB);if(cur)localStorage.setItem('mymoney_before_sync',cur);
- var dd=Object.assign({},row.data),gg=dd._gam;delete dd._gam;if(gg)localStorage.setItem('mymoney_gam',JSON.stringify(gg));else localStorage.removeItem('mymoney_gam');localStorage.setItem(DB,JSON.stringify(dd));done(hash(canon(row.data)),row.updated_at);location.reload()}
+ var dd=Object.assign({},row.data),gg=dd._gam,ss=dd._split;delete dd._gam;delete dd._split;if(ss)localStorage.setItem('mymoney_split',JSON.stringify(ss));else localStorage.removeItem('mymoney_split');if(gg)localStorage.setItem('mymoney_gam',JSON.stringify(gg));else localStorage.removeItem('mymoney_gam');localStorage.setItem(DB,JSON.stringify(dd));done(hash(canon(row.data)),row.updated_at);location.reload()}
 function push(t,l,base){var s=get(),now=new Date().toISOString();
  var path=base?'/rest/v1/app_data?user_id=eq.'+s.uid+'&updated_at=eq.'+encodeURIComponent(base):'/rest/v1/app_data';
  var body=base?{data:l.obj,updated_at:now}:{user_id:s.uid,data:l.obj,updated_at:now};
@@ -295,6 +295,41 @@ function form(g){var c=sheet(g?'تعديل جمعية':'جمعية جديدة'),
  c.appendChild(bt('رجوع',false,openGam))}
 new MutationObserver(ensureCard).observe(document.getElementById('root'),{subtree:true,childList:true});
 setInterval(ensureCard,3000);ensureCard();
+})();
+</script>
+<script>
+/* تقسيم الدخل: توصية 50/30/20 وتقدر تغيّر النسب */
+(function(){
+var SK='mymoney_split',DEF={n:50,w:30,s:20};
+function load(){try{var o=JSON.parse(localStorage.getItem(SK));if(o&&isFinite(o.n)&&isFinite(o.w)&&isFinite(o.s))return o}catch(e){}return {n:DEF.n,w:DEF.w,s:DEF.s}}
+function save(o){if(o.n===DEF.n&&o.w===DEF.w&&o.s===DEF.s)localStorage.removeItem(SK);else localStorage.setItem(SK,JSON.stringify(o))}
+function money(n){return Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+var T=[['n','احتياجات','text-secondary'],['w','رغبات','text-primary'],['s','ادخار','text-success']];
+function findSec(){var h=[].slice.call(document.querySelectorAll('h2')).filter(function(x){return /تقسيم 50\/30\/20/.test(x.textContent)})[0];return h&&h.closest('section')}
+function baseOf(sec){var row=[].slice.call(sec.querySelectorAll('.justify-between')).filter(function(r){return /الدخل المحسوب/.test(r.textContent)})[0];if(!row)return null;var b=row.querySelector('b');if(!b)return null;var t=b.textContent.replace(/,/g,'');return /^-?[\d.]+$/.test(t)?parseFloat(t):null}
+function el(t,cls,tx){var e=document.createElement(t);if(cls)e.className=cls;if(tx!=null)e.textContent=tx;return e}
+function build(sec,grid){var box=el('div');box.id='mm-split';box.style.cssText='display:flex;flex-direction:column;gap:10px';
+ var note=el('div','text-xs text-on-surface-variant','التوصية: 50% احتياجات، 30% رغبات، 20% ادخار. تقدر تغيّر النسب زي ما يناسبك.');box.appendChild(note);
+ var g=el('div','grid grid-cols-3 gap-2.5');box.appendChild(g);
+ T.forEach(function(t){var tile=el('div','rounded-xl bg-surface-container-lowest border border-outline-variant p-3 text-center');
+  var lb=el('div','text-xs text-on-surface-variant',t[1]);var row=el('div');row.style.cssText='display:flex;align-items:center;justify-content:center;gap:4px;margin:6px 0';
+  var inp=el('input');inp.type='number';inp.inputMode='decimal';inp.min=0;inp.max=100;inp.dataset.k=t[0];inp.style.cssText='width:56px;text-align:center;padding:6px 2px;border-radius:10px;border:1px solid #4a4260;background:transparent;color:inherit;font-weight:700;direction:ltr';
+  inp.oninput=function(){var o=load();o[t[0]]=Math.max(0,Math.min(100,parseFloat(inp.value)||0));save(o);paint(true)};
+  row.appendChild(inp);row.appendChild(el('span','text-xs text-on-surface-variant','%'));
+  var amt=el('b','block text-base tabular-nums '+t[2]);amt.dataset.a=t[0];tile.appendChild(lb);tile.appendChild(row);tile.appendChild(amt);g.appendChild(tile)});
+ var sum=el('div','text-xs');sum.id='mm-split-sum';sum.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px';
+ var st=el('span');st.dataset.s='1';var rs=el('button','',' رجّعها 50/30/20');rs.type='button';rs.style.cssText='padding:6px 10px;border-radius:10px;border:1px solid #4a4260;cursor:pointer;color:inherit';
+ rs.onclick=function(){save({n:50,w:30,s:20});paint(true)};sum.appendChild(st);sum.appendChild(rs);box.appendChild(sum);
+ grid.style.display='none';grid.parentElement.insertBefore(box,grid.nextSibling);return box}
+function paint(force){var sec=findSec();if(!sec)return;var grid=sec.querySelector('.grid.grid-cols-3');if(!grid)return;
+ var box=document.getElementById('mm-split');if(!box||!sec.contains(box))box=build(sec,grid);
+ var o=load(),base=baseOf(sec);
+ box.querySelectorAll('input[data-k]').forEach(function(i){if(force!==true||document.activeElement!==i){var v=String(o[i.dataset.k]);if(document.activeElement!==i&&i.value!==v)i.value=v}});
+ box.querySelectorAll('b[data-a]').forEach(function(b){var t=base==null?'••••':money(base*o[b.dataset.a]/100);if(b.textContent!==t)b.textContent=t});
+ var total=Math.round((o.n+o.w+o.s)*100)/100,s=box.querySelector('[data-s]'),ok=total===100,t2='المجموع: '+total+'%'+(ok?' ✓':' — المفروض يبقى 100%');
+ if(s.textContent!==t2){s.textContent=t2;s.style.color=ok?'':'#ffb4ab'}}
+new MutationObserver(function(){paint()}).observe(document.getElementById('root'),{subtree:true,childList:true,characterData:true});
+setInterval(paint,1500);
 })();
 </script>
 </body>
