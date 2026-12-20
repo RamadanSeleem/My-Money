@@ -211,7 +211,7 @@ function bare(w){return w.replace(/^ال/,'')}
 function words(s){return norm(s).split(' ').filter(function(w){return w.length>=2})}
 function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
 /* ===== تصنيف تلقائي ===== */
-var DICT=[['بنزين|سولار|بنزينه',['البنزين','المواصلات']],['مترو',['مترو']],['اوبر|تاكسي|اجره|ميكروباص|توكتوك|توك',['الأجرة','المواصلات']],['قهوه|كافيه|كوفي|نسكافيه',['قهوة']],['غداء|عشاء|فطار|مطعم|وجبه|كشري|شاورما|بيتزا|برجر',['المطاعم','الغذاء']],['سوبر|بقاله|خضار|فاكهه|لحمه|فراخ|سمك|عيش|لبن|بيض',['طعام','الغذاء']],['كهرباء|نور',['الكهرباء']],['غاز',['الغاز']],['نت|انترنت|وي',['الإنترنت']],['ايجار',['الإيجار']],['مياه|ميه',['المياه']],['موبايل|رصيد|كارت|باقه|شحن',['الاتصالات']],['دوا|دواء|صيدليه|علاج',['الأدوية']],['دكتور|كشف|طبيب|تحاليل',['الأطباء']],['كتاب|كتب',['كتب دراسية']],['كورس|دوره',['كورسات']],['ملابس|هدوم|تيشرت|بنطلون|قميص',['ملابس']],['حذاء|جزمه|كوتشي',['أحذية']],['حلاقه|حلاق',['حلاقة']],['صدقه',['الصدقة']],['زكاه',['الزكاة']],['هديه|هدايا',['الهدايا']],['جمعيه',['جمعية']],['لعبه|بلايستيشن|العاب',['ألعاب']],['نتفليكس|اشتراك|سبوتيفاي',['الرسوم والاشتراكات']],['مرتب|راتب',['الراتب']],['مكافاه|حافز',['المكافآت']]];
+var DICT=[['بنزين|سولار|بنزينه',['البنزين','المواصلات']],['مترو',['مترو']],['اوبر|تاكسي|اجره|ميكروباص|توكتوك|توك',['الأجرة','المواصلات']],['قهوه|كافيه|كوفي|نسكافيه',['قهوة']],['غداء|غدا|عشا|عشاء|فطار|مطعم|وجبه|كشري|شاورما|بيتزا|برجر',['المطاعم','الغذاء']],['سوبر|بقاله|خضار|فاكهه|لحمه|فراخ|سمك|عيش|لبن|بيض',['طعام','الغذاء']],['كهرباء|نور',['الكهرباء']],['غاز',['الغاز']],['نت|انترنت|وي',['الإنترنت']],['ايجار',['الإيجار']],['مياه|ميه',['المياه']],['موبايل|رصيد|كارت|باقه|شحن',['الاتصالات']],['دوا|دواء|صيدليه|علاج',['الأدوية']],['دكتور|كشف|طبيب|تحاليل',['الأطباء']],['كتاب|كتب',['كتب دراسية']],['كورس|دوره',['كورسات']],['ملابس|هدوم|تيشرت|بنطلون|قميص',['ملابس']],['حذاء|جزمه|كوتشي',['أحذية']],['حلاقه|حلاق',['حلاقة']],['صدقه',['الصدقة']],['زكاه',['الزكاة']],['هديه|هدايا',['الهدايا']],['جمعيه',['جمعية']],['لعبه|بلايستيشن|العاب',['ألعاب']],['نتفليكس|اشتراك|سبوتيفاي',['الرسوم والاشتراكات']],['مرتب|راتب',['الراتب']],['مكافاه|حافز',['المكافآت']]];
 function learned(nw){var db;try{db=JSON.parse(localStorage.getItem(DBK))}catch(e){}if(!db||!db.tx)return [];var sc={},df={};
  db.tx.forEach(function(t){if(!t.note||!t.cat)return;var ws=words(t.note);ws.forEach(function(w){df[w]=(df[w]||0)+1})});
  db.tx.forEach(function(t){if(!t.note||!t.cat)return;var ws=words(t.note),s=0;
@@ -241,7 +241,8 @@ document.addEventListener('click',function(e){if(!e.isTrusted)return;var b=e.tar
 function buildC(t){var nw=words(t.value),c=[];if(!nw.length)return c;learned(nw).forEach(function(q){c.push({q:q,exact:1})});dict(nw).forEach(function(q){c.push({q:q,exact:1})});
  nw.filter(function(w){return bare(w).length>=3}).forEach(function(w){c.push({q:bare(w)})});return c}
 function run(t){if(touched.has(t)||!catBtn()||applying||!document.contains(t))return Promise.resolve();var c=buildC(t);return c.length?tryApply(c):Promise.resolve()}
-var st=document.createElement('style');st.textContent='.mm-hide .fixed.inset-0.z-50{opacity:0!important}';document.head.appendChild(st);
+window.__mmRun=run;
+var st=document.createElement('style');st.textContent='.mm-hide .fixed.inset-0.z-50{opacity:0!important}.mm-hide-all .fixed.inset-0:not([id^="mm"]){opacity:0!important}';document.head.appendChild(st);
 /* ===== الجمعيات ===== */
 function gget(){try{var g=JSON.parse(localStorage.getItem(GK));return g&&g.items?g:{items:[]}}catch(e){return {items:[]}}}
 function gset(g){localStorage.setItem(GK,JSON.stringify(g))}
@@ -360,6 +361,82 @@ document.addEventListener('click',function(e){var row=e.target.closest&&e.target
  if(img)c.appendChild(bt('📎 عرض الفاتورة','',go(img)));
  if(del){var d=bt('🗑️ حذف','',function(){if(!d.dataset.sure){d.dataset.sure='1';d.textContent='اضغط تاني لتأكيد الحذف';d.style.background='#5a2128';return}go(del)()});c.appendChild(d)}
  c.appendChild(bt('إلغاء','',close));o.appendChild(c);document.body.appendChild(o)},true);
+})();
+</script>
+<script>
+/* إدخال سريع بجملة + تقسيم الحساب مع الأصحاب */
+(function(){
+function sleep(t){return new Promise(function(r){setTimeout(r,t)})}
+async function waitFor(fn,ms){var t=Date.now();while(Date.now()-t<(ms||2500)){var v=fn();if(v)return v;await sleep(40)}return null}
+function nset(i,v){var P=i.tagName==='SELECT'?HTMLSelectElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(P,'value').set.call(i,v);i.dispatchEvent(new Event(i.tagName==='SELECT'?'change':'input',{bubbles:true}))}
+function norm(s){return String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^a-z0-9\u0621-\u064A ]/g,' ').replace(/\s+/g,' ').trim()}
+function db(){try{return JSON.parse(localStorage.getItem('mymoney_v1'))}catch(e){return null}}
+function wnames(){var D=db();return D&&D.wallets?D.wallets.map(function(w){return w.name}):[]}
+function ovs(){return [].slice.call(document.querySelectorAll('.fixed.inset-0')).filter(function(o){return !/^mm/.test(o.id)})}
+function ovWith(t){return ovs().filter(function(o){return o.textContent.indexOf(t)>=0}).pop()||null}
+function btnText(root,t,exact){return [].slice.call(root.querySelectorAll('button')).filter(function(b){var x=b.textContent.trim();return exact?x===t:x.indexOf(t)>=0})[0]||null}
+function lblInput(root,label){var l=[].slice.call(root.querySelectorAll('label')).filter(function(x){return x.textContent.trim()===label})[0];return l&&l.parentElement.querySelector('input')}
+function hide(on,all){document.documentElement.classList.toggle('mm-hide',on);document.documentElement.classList.toggle('mm-hide-all',!!(on&&all))}
+async function pickWallet(wbtn,name){wbtn.click();var p=await waitFor(function(){return ovWith('اختار المحفظة')});if(!p)throw new Error('منتقي المحفظة ما ظهرش');
+ var names=wnames(),nn=norm(name),hit=null;[].slice.call(p.querySelectorAll('button')).forEach(function(b){if(hit||b.getAttribute('aria-label'))return;var t=norm(b.textContent),best='';names.forEach(function(n){if(t.indexOf(norm(n))>=0&&n.length>best.length)best=n});if(best&&norm(best)===nn)hit=b});
+ if(!hit){var x=p.querySelector('[aria-label="إغلاق"]');x&&x.click();throw new Error('مش لاقي المحفظة «'+name+'»')}
+ hit.click();await sleep(120)}
+/* ---------- تقسيم الحساب ---------- */
+function money(n){return Number(n).toLocaleString('en-US',{maximumFractionDigits:2})}
+function splitShares(total,friends,me){var n=friends+(me?1:0),sh=Math.floor(total/n*100)/100;return {each:sh,mine:me?Math.round((total-sh*friends)*100)/100:0}}
+function el(t,css,tx){var e=document.createElement(t);if(css)e.style.cssText=css;if(tx!=null)e.textContent=tx;return e}
+function bt(tx,gold,fn){var b=el('button','padding:12px;border-radius:12px;font-weight:700;border:1px solid #4a4260;cursor:pointer;background:'+(gold?'#f0c14b;color:#201600':'#241e33;color:#eee'),tx);b.type='button';b.onclick=fn;return b}
+function closeS(){var o=document.getElementById('mmsplit');if(o)o.remove()}
+async function addLoan(name,amt,wallet,note){var add=document.querySelector('button[aria-label="سلفة جديدة"]');if(!add)throw new Error('افتح دفتر السلف الأول');add.click();
+ var f=await waitFor(function(){var o=ovWith('القسط الشهري');return o&&/سلفة جديدة/.test(o.textContent)?o:null});if(!f)throw new Error('نموذج السلفة ما فتحش');
+ nset(f.querySelector('select'),'due');await sleep(80);nset(lblInput(f,'الاسم'),name);nset(lblInput(f,'المبلغ'),String(amt));if(note)nset(lblInput(f,'ملاحظة (اختياري)'),note);
+ var wb=btnText(f,'لا، دفتر بس');if(!wb)throw new Error('زرار المحفظة مش موجود');await pickWallet(wb,wallet);await sleep(100);
+ btnText(f,'حفظ',true).click();var ok=await waitFor(function(){return !document.contains(f)||f.querySelector('.text-error')},2500);
+ if(document.contains(f)){var er=f.querySelector('.text-error');var x=f.querySelector('[aria-label="إغلاق"]');throw new Error(er?er.textContent:'السلفة ما اتحفظتش')}await sleep(150)}
+async function addMine(amt,wallet,note){var nav=document.querySelectorAll('nav[aria-label="التنقل الرئيسي"] button')[2];nav.click();
+ var sh=await waitFor(function(){return ovWith('حفظ المعاملة')});if(!sh)throw new Error('نافذة الإضافة ما فتحتش');await sleep(150);
+ nset(sh.querySelector('input[inputmode="decimal"]'),String(amt));
+ var wl=[].slice.call(sh.querySelectorAll('label')).filter(function(l){return l.textContent.trim()==='المحفظة'})[0],wb=wl.parentElement.querySelector('button');await pickWallet(wb,wallet);
+ var ni=sh.querySelector('input[placeholder="تفاصيل إضافية..."]');if(note){nset(ni,note);await sleep(80);window.__mmRun&&window.__mmRun(ni);await sleep(500)}
+ btnText(sh,'حفظ المعاملة').click();await waitFor(function(){return !document.contains(sh)||sh.querySelector('.text-error')},2500);
+ if(document.contains(sh)){var er=sh.querySelector('.text-error');throw new Error(er?er.textContent:'مصروفك ما اتحفظش')}await sleep(150)}
+function openSplit(){closeS();var o=el('div','z-index:61;background:rgba(0,0,0,.75);display:flex;align-items:flex-end;justify-content:center');o.id='mmsplit';o.className='fixed inset-0 bg-scrim';
+ var c=el('div','width:100%;max-width:448px;max-height:90vh;overflow-y:auto;background:#1d182a;color:#eee;border-radius:24px 24px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px');
+ o.onclick=function(e){if(e.target===o&&!o.dataset.busy)closeS()};o.appendChild(c);document.body.appendChild(o);c.appendChild(el('b','color:#f0c14b;font-size:17px','✂️ تقسيم حساب مع أصحابك'));
+ var css='padding:11px;border-radius:12px;border:1px solid #4a4260;background:#120e1c;color:#eee;width:100%;box-sizing:border-box',F={};
+ function fld(k,lb,type,ph){var w=el('label','display:flex;flex-direction:column;gap:4px;font-size:12px;color:#bbb',lb),i=el('input',css);i.type=type;if(ph)i.placeholder=ph;if(type==='number')i.inputMode='decimal';F[k]=i;w.appendChild(i);c.appendChild(w);return i}
+ fld('total','إجمالي الحساب (ج)','number');fld('place','فين؟ (مثلًا: مطعم)','text');
+ var ws=wnames(),sel=el('select',css);ws.forEach(function(n){var op=document.createElement('option');op.value=n;op.textContent=n;sel.appendChild(op)});var wl=el('label','display:flex;flex-direction:column;gap:4px;font-size:12px;color:#bbb','دفعت من محفظة');wl.appendChild(sel);c.appendChild(wl);
+ fld('names','أسماء أصحابك (افصل بينهم بفاصلة)','text','أحمد، محمد، علي');
+ var cw=el('label','display:flex;align-items:center;gap:8px;font-size:13px'),cb=el('input');cb.type='checkbox';cb.checked=true;cw.appendChild(cb);cw.appendChild(document.createTextNode('أنا كمان عليّا نصيب'));c.appendChild(cw);
+ var pv=el('div','font-size:13px;color:#cfc8dc;min-height:18px'),msg=el('div','font-size:13px;color:#ffb4ab');c.appendChild(pv);c.appendChild(msg);
+ function friends(){return F.names.value.split(/[,،\n]+/).map(function(x){return x.trim()}).filter(Boolean)}
+ function prev(){var t=parseFloat(F.total.value),fr=friends();if(!(t>0)||!fr.length){pv.textContent='';return}var s=splitShares(t,fr.length,cb.checked);pv.textContent='كل صاحب: '+money(s.each)+' ج (سلفة ليك)'+(cb.checked?' • نصيبك: '+money(s.mine)+' ج (مصروف)':'')}
+ [F.total,F.names,cb].forEach(function(x){x.oninput=prev;x.onchange=prev});
+ var go=bt('سجّل',true,async function(){var t=parseFloat(F.total.value),fr=friends();msg.textContent='';
+  if(!(t>0)||!fr.length||!ws.length){msg.textContent=!ws.length?'مفيش محافظ.':'اكتب الإجمالي وأسماء الأصحاب.';return}
+  var s=splitShares(t,fr.length,cb.checked),place=F.place.value.trim(),w=sel.value,done=0;o.dataset.busy=1;go.disabled=true;go.style.opacity=.6;hide(true,true);
+  try{for(var i=0;i<fr.length;i++){pv.textContent='بسجّل سلفة '+(i+1)+' من '+fr.length+'...';await addLoan(fr[i],s.each,w,place?'حساب '+place:'تقسيم حساب');done++}
+   if(cb.checked&&s.mine>0){pv.textContent='بسجّل نصيبك...';await addMine(s.mine,w,place||'تقسيم حساب');done++}
+   hide(false);c.innerHTML='';c.appendChild(el('b','color:#5fd38d;font-size:16px','✅ اتسجل'));c.appendChild(el('div','font-size:13px;color:#cfc8dc',fr.length+' سلفة ليك بقيمة '+money(s.each)+' ج لكل واحد'+(cb.checked?'، ومصروفك '+money(s.mine)+' ج':'')+'.'));c.appendChild(bt('تمام',true,closeS));delete o.dataset.busy}
+  catch(e){hide(false);delete o.dataset.busy;go.disabled=false;go.style.opacity=1;pv.textContent='';msg.textContent='وقف عند '+(done+1)+': '+e.message+(done?' (اتسجل قبله '+done+'، راجع دفتر السلف والسجل قبل ما تعيد).':'')}});
+ c.appendChild(go);c.appendChild(bt('إلغاء',false,closeS))}
+function ensureBtn(){var add=document.querySelector('button[aria-label="سلفة جديدة"]');if(!add||document.getElementById('mm-split-btn'))return;
+ var b=document.createElement('button');b.id='mm-split-btn';b.type='button';b.textContent='✂️';b.setAttribute('aria-label','تقسيم حساب');b.className=add.className;b.style.fontSize='20px';b.onclick=openSplit;add.parentElement.insertBefore(b,add)}
+new MutationObserver(function(){ensureBtn()}).observe(document.getElementById('root'),{subtree:true,childList:true});
+setInterval(function(){ensureBtn()},1000);
+})();
+</script>
+<script>
+/* منع ظهور الكيبورد لوحده: يظهر بس لما تضغط على الخانة */
+(function(){
+var lastT=null,lastAt=0;
+function mark(e){lastT=e.target;lastAt=Date.now()}
+['pointerdown','touchstart','mousedown','keydown'].forEach(function(n){document.addEventListener(n,mark,true)});
+document.addEventListener('focusin',function(e){var t=e.target;
+ if(!t||!/^(INPUT|TEXTAREA)$/.test(t.tagName)||/^(checkbox|radio|file|date|month|range|button|submit)$/.test(t.type))return;
+ var fresh=lastT&&Date.now()-lastAt<800,ok=fresh&&(lastT===t||t.contains(lastT)||(lastT.nodeType===1&&lastT.closest&&(function(l){return !!l&&l.contains(t)})(lastT.closest('label')))||(e.type&&false));
+ if(!ok)t.blur()},true);
 })();
 </script>
 </body>
