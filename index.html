@@ -198,8 +198,27 @@ function panel(){var s=get(),c=sheet('⚙️ الإعدادات');themeSec(c);
  var css='padding:12px;border-radius:12px;border:1px solid var(--color-outline-variant);background:var(--color-surface-container-lowest);color:var(--color-on-surface);direction:ltr';
  var em=el('input',css),pw=el('input',css),msg=el('div','font-size:13px;color:var(--color-error)');em.type='email';em.placeholder='Email';pw.type='password';pw.placeholder='Password';
  c.appendChild(em);c.appendChild(pw);c.appendChild(msg);
- c.appendChild(btn('دخول',true,function(){msg.textContent='جاري الدخول...';
-  req('/auth/v1/token?grant_type=password',{method:'POST',body:{email:em.value.trim(),password:pw.value}}).then(function(j){var old=get();put(session(j,old&&old.uid===j.user.id?{base:old.base,h:old.h,last:old.last}:{}));close_();sync()}).catch(function(e){msg.textContent='ما نفعش: '+e.message})}))}
+ function arErr(m){m=String(m||'');var t=m.toLowerCase();
+  if(/invalid login/.test(t))return 'الإيميل أو الباسورد غلط، أو الحساب لسه ما اتعملش (اضغط إنشاء حساب جديد).';
+  if(/already registered|already been registered/.test(t))return 'الإيميل ده مسجل قبل كده. اضغط دخول.';
+  if(/not confirmed/.test(t))return 'لازم تأكد الإيميل من الرسالة اللي وصلتلك الأول.';
+  if(/at least|weak|password should/.test(t))return 'الباسورد ضعيف، لازم ٦ حروف على الأقل.';
+  if(/valid email|invalid format|unable to validate/.test(t))return 'اكتب إيميل صحيح.';
+  if(/rate limit|too many|security purposes/.test(t))return 'محاولات كتير. استنى شوية وجرب تاني.';
+  if(/signups? (are |is )?(not allowed|disabled)/.test(t))return 'إنشاء الحسابات الجديدة مقفول من إعدادات Supabase.';
+  if(/failed to fetch|network|load failed/.test(t))return 'مفيش نت، جرب تاني.';
+  return m}
+ function enter(j){var old=get();put(session(j,old&&old.uid===j.user.id?{base:old.base,h:old.h,last:old.last}:{}));close_();sync()}
+ function check(){var e=em.value.trim();if(!e||pw.value.length<1){msg.style.color='var(--color-error)';msg.textContent='اكتب الإيميل والباسورد.';return false}return true}
+ c.appendChild(btn('دخول',true,function(){if(!check())return;msg.style.color='var(--color-on-surface-variant)';msg.textContent='جاري الدخول...';
+  req('/auth/v1/token?grant_type=password',{method:'POST',body:{email:em.value.trim(),password:pw.value}}).then(enter).catch(function(e){msg.style.color='var(--color-error)';msg.textContent=arErr(e.message)})}));
+ c.appendChild(note2('لسه ما عندكش حساب؟ اعمل واحد جديد، وبياناتك هتفضل ليك لوحدك.'));
+ c.appendChild(btn('إنشاء حساب جديد',false,function(){if(!check())return;if(pw.value.length<6){msg.style.color='var(--color-error)';msg.textContent='الباسورد لازم ٦ حروف على الأقل.';return}
+  msg.style.color='var(--color-on-surface-variant)';msg.textContent='جاري إنشاء الحساب...';
+  req('/auth/v1/signup',{method:'POST',body:{email:em.value.trim(),password:pw.value}}).then(function(j){
+   if(j&&j.access_token&&j.user){enter(j)}else{msg.style.color='var(--color-success)';msg.textContent='اتبعتلك رسالة تأكيد على الإيميل. افتحها، وبعدين ارجع واضغط دخول.'}
+  }).catch(function(e){msg.style.color='var(--color-error)';msg.textContent=arErr(e.message)})}))}
+function note2(t){return el('div','font-size:12px;color:var(--color-on-surface-variant);text-align:center',t)}
 var fab=el('button','position:fixed;left:8px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:35;width:34px;height:34px;border-radius:50%;border:1px solid var(--color-secondary);background:var(--color-surface-container);color:var(--color-on-surface);font-size:14px;cursor:pointer;opacity:.85');
 fab.id='mmfab';fab.setAttribute('aria-label','المزامنة');fab.onclick=panel;document.body.appendChild(fab);
 function draw(){var h=document.querySelector('nav[aria-label="التنقل الرئيسي"] button');var show=!!h&&h.getAttribute('aria-current')==='page'&&!locked()&&!modal();
