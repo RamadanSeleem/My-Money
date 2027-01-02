@@ -817,7 +817,7 @@ function openMore(){closeMore();var bd=badge();
  var c=el('div','width:100%;max-width:448px;max-height:90vh;overflow-y:auto;background:var(--color-surface-container);color:var(--color-on-surface);border-radius:24px 24px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px');
  c.appendChild(el('b','font-size:17px;color:var(--color-secondary)','المزيد'));var g=el('div','display:grid;grid-template-columns:1fr 1fr;gap:10px');
  var items=[['account_balance_wallet','المحافظ',0,function(){clickNav('المحافظ')}],['track_changes','الميزانية',0,function(){clickNav('الميزانية')}],['bar_chart','الإحصائيات',0,function(){quick('الإحصائيات')}],['menu_book','دفتر السلف',0,function(){quick('دفتر السلف')}],
-  ['group','مصروفات الغير',0,function(){quick('مصروفات الغير')}],['handshake','الجمعيات',bd.g,function(){window.__mmOpenGam&&window.__mmOpenGam()}],['call_split','دفتر التقسيم',bd.s,function(){window.__mmOpenSplits&&window.__mmOpenSplits()}],['settings','الإعدادات',0,function(){window.__mmPanel&&window.__mmPanel()}]];
+  ['group','مصروفات الغير',0,function(){quick('مصروفات الغير')}],['handshake','الجمعيات',bd.g,function(){window.__mmOpenGam&&window.__mmOpenGam()}],['call_split','دفتر التقسيم',bd.s,function(){window.__mmOpenSplits&&window.__mmOpenSplits()}],['currency_exchange','حاسبة العملات',0,function(){window.__mmFx&&window.__mmFx()}],['settings','الإعدادات',0,function(){window.__mmPanel&&window.__mmPanel()}]];
  items.forEach(function(it){var b=el('button','display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;border:1px solid '+(it[2]?'var(--color-error)':'var(--color-outline-variant)')+';background:var(--color-surface-container-low);color:var(--color-on-surface);cursor:pointer;text-align:right');b.type='button';
   b.innerHTML='<span class="material-symbols-outlined text-[22px]" style="color:'+(it[2]?'var(--color-error)':'var(--color-primary)')+'" aria-hidden="true">'+it[0]+'</span><span style="flex:1;font-size:13px;font-weight:600">'+it[1]+'</span>'+(it[2]?'<span style="min-width:18px;height:18px;border-radius:9px;background:var(--color-error);color:var(--color-on-error);font-size:11px;line-height:18px;text-align:center;font-weight:700">'+it[2]+'</span>':'');
   b.onclick=function(){closeMore();setTimeout(it[3],60)};g.appendChild(b)});
@@ -902,6 +902,48 @@ function flash(t){if(!ok())return;var a=Number(t.amt).toLocaleString('en-US',{mi
  (function go(){var rows=[].slice.call(document.querySelectorAll('.mm-row')).filter(function(r){var s=r.querySelector('span.tabular-nums'),p=r.querySelector('p');return s&&s.textContent.indexOf(a)>=0&&(!t.note||(p&&p.textContent.indexOf(t.note)>=0))});
   if(rows.length){var r=rows[0];r.classList.remove('mm-flash');void r.offsetWidth;r.classList.add('mm-flash');setTimeout(function(){r.classList.remove('mm-flash')},1700);return}
   if(++tries<8)setTimeout(go,180)})()}
+})();
+</script>
+<script>
+/* حاسبة العملات الأجنبية */
+(function(){
+var K='mymoney_fx2',TOP=['EGP','USD','EUR','SAR','AED','GBP','KWD','QAR','OMR','BHD','JOD','TRY','CAD','AUD','CHF','CNY','JPY','INR'];
+function load(){try{var o=JSON.parse(localStorage.getItem(K));if(o&&o.from&&o.to)return o}catch(e){}return {from:'EGP',to:'USD',rates:null,at:0}}
+function save(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
+function el(t,css,tx){var e=document.createElement(t);if(css)e.style.cssText=css;if(tx!=null)e.textContent=tx;return e}
+function fmt(n,d){return Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}
+function nameOf(c){try{return new Intl.DisplayNames(['ar'],{type:'currency'}).of(c)||c}catch(e){return c}}
+function codes(S){var all=S.rates?Object.keys(S.rates):TOP,rest=all.filter(function(c){return TOP.indexOf(c)<0}).sort();return TOP.filter(function(c){return all.indexOf(c)>=0}).concat(rest)}
+function ago(t){if(!t)return '';var m=Math.round((Date.now()-t)/60000);if(m<1)return 'من شوية';if(m<60)return 'من '+m+' دقيقة';var h=Math.round(m/60);if(h<24)return 'من '+h+' ساعة';return 'من '+Math.round(h/24)+' يوم'}
+function conv(S,a){var R=S.rates;if(!R||!(R[S.from]>0)||!(R[S.to]>0))return null;return a/R[S.from]*R[S.to]}
+function closeF(){var o=document.getElementById('mmfx');if(o)o.remove()}
+function open(){closeF();var S=load();
+ var o=el('div','z-index:61;background:rgba(0,0,0,.75);display:flex;align-items:flex-end;justify-content:center');o.id='mmfx';o.className='fixed inset-0 bg-scrim';o.onclick=function(e){if(e.target===o)closeF()};
+ var c=el('div','width:100%;max-width:448px;max-height:92vh;overflow-y:auto;background:var(--color-surface-container);color:var(--color-on-surface);border-radius:24px 24px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px');o.appendChild(c);document.body.appendChild(o);
+ var fld='padding:12px;border-radius:12px;border:1px solid var(--color-outline-variant);background:var(--color-surface-container-lowest);color:var(--color-on-surface);box-sizing:border-box;font-size:16px;';
+ c.appendChild(el('b','font-size:17px;color:var(--color-secondary)','حاسبة العملات'));
+ var amt=el('input',fld+'flex:1;min-width:0;direction:ltr;text-align:right;font-size:20px;font-weight:700'),from=el('select',fld+'width:46%;font-size:13px'),to=el('select',fld+'width:46%;font-size:13px'),swap=el('button','align-self:center;width:44px;height:44px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;border:1px solid var(--color-outline-variant);background:var(--color-surface-container-high);color:var(--color-primary)'),
+ res=el('div','flex:1;min-width:0;font-size:26px;font-weight:700;direction:ltr;text-align:right;padding:8px 0;overflow-wrap:anywhere'),rateL=el('div','font-size:13px;color:var(--color-on-surface-variant);text-align:center;direction:ltr'),stL=el('div','font-size:12px;color:var(--color-on-surface-variant);text-align:center'),msg=el('div','font-size:12px;color:var(--color-error);text-align:center');
+ amt.type='number';amt.inputMode='decimal';amt.placeholder='اكتب المبلغ';swap.type='button';swap.setAttribute('aria-label','عكس');swap.innerHTML='<span class="material-symbols-outlined text-[22px]" aria-hidden="true">swap_vert</span>';
+ function fill(sel,val){sel.innerHTML='';codes(S).forEach(function(cd){var op=document.createElement('option');op.value=cd;op.textContent=nameOf(cd)+' • '+cd;sel.appendChild(op)});sel.value=val}
+ function calc(){save(S);var a=parseFloat(amt.value),one=conv(S,1);
+  if(one==null){res.textContent='—';rateL.textContent=S.rates?'':'محتاج نت عشان أجيب السعر.';return}
+  rateL.textContent='1 '+S.from+' = '+fmt(one,Math.abs(one)<1?4:2)+' '+S.to;
+  if(!(a>=0)){res.textContent='—';return}var out=conv(S,a);res.textContent=fmt(out,Math.abs(out)<1&&out!==0?4:2)}
+ function status(fresh){stL.textContent=S.at?(fresh?'السعر محدّث ':'آخر سعر محفوظ، اتحدّث ')+ago(S.at):''}
+ function refresh(){msg.textContent='';stL.textContent='بجيب آخر سعر...';
+  if(!navigator.onLine){stL.textContent='';if(!S.rates)msg.textContent='مفيش نت، وماعنديش أسعار محفوظة.';else status(false);return}
+  fetch('https://open.er-api.com/v6/latest/EGP',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){var R=j.rates||j.conversion_rates;if(!R||!R.USD)throw 0;R.EGP=1;S.rates=R;S.at=Date.now();save(S);fill(from,S.from);fill(to,S.to);status(true);calc()})
+  .catch(function(){if(S.rates){status(false);msg.textContent='مقدرتش أجيب آخر سعر، بستخدم آخر سعر محفوظ.'}else{stL.textContent='';msg.textContent='مقدرتش أجيب الأسعار دلوقتي. جرّب لما النت يكون شغال.'}calc()})}
+ from.onchange=function(){S.from=from.value;calc()};to.onchange=function(){S.to=to.value;calc()};amt.oninput=calc;
+ swap.onclick=function(){var t=S.from;S.from=S.to;S.to=t;from.value=S.from;to.value=S.to;calc()};
+ var r1=el('div','display:flex;gap:8px;align-items:stretch');r1.appendChild(from);r1.appendChild(amt);
+ var r2=el('div','display:flex;gap:8px;align-items:center');r2.appendChild(to);r2.appendChild(res);
+ c.appendChild(r1);c.appendChild(swap);c.appendChild(r2);c.appendChild(rateL);c.appendChild(stL);c.appendChild(msg);
+ var rb=el('button','padding:10px;border-radius:12px;font-weight:700;cursor:pointer;border:1px solid var(--color-outline-variant);background:var(--color-surface-container-high);color:var(--color-on-surface);font-size:13px','تحديث السعر دلوقتي');rb.type='button';rb.onclick=refresh;c.appendChild(rb);
+ c.appendChild(el('div','font-size:11px;color:var(--color-outline);text-align:center','الأسعار استرشادية وممكن تختلف عن سعر البنك أو الصرّاف. المصدر: exchangerate-api.com'));
+ fill(from,S.from);fill(to,S.to);status(false);calc();refresh()}
+window.__mmFx=open;
 })();
 </script>
 </body>
